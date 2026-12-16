@@ -145,16 +145,10 @@ route('POST', '/api/auth/signup', function () {
     transaction(function () use ($name, $birthday, $sex, $email, $phone, $type, $password, $address, $illness) {
         run('INSERT INTO users (email, password_hash) VALUES (?, ?)', [$email, password_hash($password, PASSWORD_DEFAULT)]);
         $uid = insert_id();
-        // a walk-in donor registered earlier by a blood bank with this email gets linked, not duplicated
-        $walkIn = row('SELECT donor_id FROM donor WHERE email = ? AND user_id IS NULL', [$email]);
-        if ($walkIn) {
-            run('UPDATE donor SET user_id = ? WHERE donor_id = ?', [$uid, $walkIn['donor_id']]);
-            $donorId = (int)$walkIn['donor_id'];
-        } else {
-            run('INSERT INTO donor (user_id, name, birthday, sex, address, bloodtype_id, contact_number, email, illness_history) VALUES (?,?,?,?,?,?,?,?,?)',
-                [$uid, $name, $birthday, $sex, $address, $type, $phone, $email, $illness]);
-            $donorId = insert_id();
-        }
+        // Do not attach a walk-in record based on email alone. An admin must verify identity first.
+        run('INSERT INTO donor (user_id, name, birthday, sex, address, bloodtype_id, contact_number, email, illness_history) VALUES (?,?,?,?,?,?,?,?,?)',
+            [$uid, $name, $birthday, $sex, $address, $type, $phone, $email, $illness]);
+        $donorId = insert_id();
         run('INSERT IGNORE INTO credit_account (donor_id) VALUES (?)', [$donorId]);
         run('INSERT INTO patient (user_id, name, birthday, sex, email, bloodtype_id, contact_number, illness_history, address) VALUES (?,?,?,?,?,?,?,?,?)',
             [$uid, $name, $birthday, $sex, $email, $type, $phone, $illness, $address]);

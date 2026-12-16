@@ -173,6 +173,8 @@ route('POST', '/api/admin/requests/(?<id>\d+)/release', function ($m) {
     return admin_request_action((int)$m['id'], function ($r, $loc, $by) {
         if ($r['status'] !== 'approved') fail('Only approved requests can be released.', 409);
         $id = (int)$r['request_id'];
+        $expired = val("SELECT COUNT(*) FROM blood_release br JOIN blood_unit u ON u.bag_number = br.bag_number WHERE br.request_id = ? AND u.expiry_date < CURDATE()", [$id]);
+        if ((int)$expired > 0) fail('One or more reserved bags have expired. Cancel and re-approve the request to reserve fresh stock.', 409);
         run('UPDATE blood_release SET released_date = NOW() WHERE request_id = ?', [$id]);
         run("UPDATE blood_unit u JOIN blood_release br ON br.bag_number = u.bag_number SET u.status = 'released' WHERE br.request_id = ?", [$id]);
         run("UPDATE request_form SET status = 'fulfilled', reviewed_at = NOW(), payment_status = 'paid' WHERE request_id = ?", [$id]);
