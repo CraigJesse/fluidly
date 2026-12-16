@@ -1,0 +1,134 @@
+:root {
+  --saline: #f3f6f8;
+  --paper: #ffffff;
+  --ink: #15222e;
+  --ink-soft: #4b5b69;
+  --line: #d6dee5;
+  --heme: #b01233;
+  --heme-deep: #8a0e27;
+  --heme-wash: #fbe9ed;
+  --plasma: #f1c24b;
+  --plasma-wash: #fdf4d9;
+  --venous: #2a5c8d;
+  --venous-wash: #e5eef7;
+  --ok: #2b7a57;
+  --ok-wash: #e2f2ea;
+  --display: 'Bricolage Grotesque', 'Segoe UI', system-ui, sans-serif;
+  --body: 'Public Sans', 'Segoe UI', system-ui, sans-serif;
+  --radius: 10px;
+}
+:focus-visible { outline: 3px solid var(--venous); outline-offset: 2px; border-radius: 4px; }
+.muted { color: var(--ink-soft); }
+.small { font-size: .875rem; }
+.row { display: flex; gap: .75rem; align-items: center; flex-wrap: wrap; }
+.row.between { justify-content: space-between; }
+.stack > * + * { margin-top: 1rem; }
+.grid { display: grid; gap: 1rem; }
+.grid.two { grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); }
+.grid.three { grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
+
+/* ---- shell ---- */
+.topbar { background: var(--ink); color: #fff; position: sticky; top: 0; z-index: 20; }
+.topbar-in { max-width: 1180px; margin: 0 auto; padding: .6rem 1rem; display: flex; gap: 1rem; align-items: center; flex-wrap: wrap; }
+.brand { display: flex; align-items: center; gap: .5rem; color: #fff; text-decoration: none; font: 800 1.4rem var(--display); letter-spacing: -.02em; }
+.nav { display: flex; gap: .25rem; flex: 1; overflow-x: auto; scrollbar-width: none; }
+.nav a { color: #cfd9e2; text-decoration: none; padding: .4rem .7rem; border-radius: 6px; white-space: nowrap; font-weight: 500; }
+.nav a:hover { background: #24364a; color: #fff; }
+.nav a.active { background: var(--heme); color: #fff; }
+.who { display: flex; gap: .5rem; align-items: center; font-size: .9rem; }
+.who select { background: #24364a; color: #fff; border: 1px solid #3b5068; border-radius: 6px; padding: .3rem .5rem; font: inherit; }
+.page { max-width: 1180px; margin: 0 auto; padding: 1.5rem 1rem 4rem; }
+
+/* ---- controls ---- */
+.btn { white-space: nowrap; font: 600 .95rem var(--body); border: 2px solid var(--heme); background: var(--heme); color: #fff; padding: .55rem 1rem; border-radius: 8px; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: .4rem; }
+.btn:hover { background: var(--heme-deep); border-color: var(--heme-deep); }
+.btn.ghost { background: transparent; color: var(--heme); }
+.btn.ghost:hover { background: var(--heme-wash); }
+.btn.quiet { background: var(--paper); color: var(--ink); border-color: var(--line); }
+.btn.quiet:hover { background: var(--saline); border-color: var(--ink-soft); }
+.btn.small { padding: .3rem .65rem; font-size: .85rem; }
+.btn:disabled { opacity: .5; cursor: not-allowed; }
+label.field { display: block; font-weight: 600; font-size: .9rem; }
+label.field > span.hint { font-weight: 400; color: var(--ink-soft); margin-left: .35rem; }
+input, select, textarea { width: 100%; font: 400 1rem var(--body); color: var(--ink); background: var(--paper); border: 1.5px solid var(--line); border-radius: 8px; padding: .55rem .7rem; margin-top: .25rem; }
+input:hover, select:hover, textarea:hover { border-color: var(--ink-soft); }
+textarea { min-height: 84px; resize: vertical; }
+input[type=radio], input[type=checkbox] { width: auto; margin: 0 .4rem 0 0; }
+.form-grid { display: grid; gap: .9rem; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); }
+.seg { display: inline-flex; border: 1.5px solid var(--line); border-radius: 9px; overflow: hidden; background: var(--paper); }
+.seg button { font: 600 .9rem var(--body); border: 0; background: transparent; padding: .5rem .9rem; cursor: pointer; color: var(--ink-soft); }
+.seg button[aria-pressed=true] { background: var(--ink); color: #fff; }
+
+/* ---- surfaces ---- */
+.panel { background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius); padding: 1.1rem 1.2rem; }
+.panel.flat { background: transparent; border-style: dashed; }
+.panel h3 { margin-bottom: .35rem; }
+.notice { border-radius: 8px; padding: .65rem .9rem; border: 1px solid; font-size: .95rem; }
+.notice.err { background: var(--heme-wash); border-color: #e9b4c0; color: #6d0b1f; }
+.notice.ok { background: var(--ok-wash); border-color: #a9d4bf; color: #1c5039; }
+.notice.info { background: var(--venous-wash); border-color: #b5cde4; color: #1d4469; }
+.empty { text-align: center; padding: 2rem 1rem; color: var(--ink-soft); border: 1.5px dashed var(--line); border-radius: var(--radius); }
+.empty strong { display: block; color: var(--ink); font: 700 1.1rem var(--display); margin-bottom: .25rem; }
+table { width: 100%; border-collapse: collapse; font-size: .92rem; }
+th { text-align: left; font-weight: 600; color: var(--ink-soft); padding: .5rem .6rem; border-bottom: 2px solid var(--line); white-space: nowrap; }
+td { padding: .55rem .6rem; border-bottom: 1px solid var(--line); vertical-align: top; }
+.table-wrap { overflow-x: auto; background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius); }
+.table-wrap table { min-width: 640px; }
+
+/* ---- blood tags: ISBT 128 bag-label colours (A yellow, B pink, AB blue, O white) ---- */
+.tag { display: inline-flex; align-items: center; justify-content: center; min-width: 2.6em; padding: .1em .55em; border-radius: 5px; font: 800 1em var(--display); border: 1.5px solid var(--ink); color: var(--ink); line-height: 1.4; }
+.tag-A { background: #f6d84c; }
+.tag-B { background: #f3a6c0; }
+.tag-AB { background: #8db8e8; }
+.tag-O { background: #fff; }
+.tag.big { font-size: 2rem; padding: .1em .6em; border-width: 2px; }
+.tag.lg { font-size: 1.3rem; }
+.pill { display: inline-block; padding: .1rem .6rem; border-radius: 99px; font-size: .82rem; font-weight: 600; border: 1px solid; }
+.pill.pending { background: var(--plasma-wash); border-color: #e4c56a; color: #6b4e00; }
+.pill.unavailable { background: #eceff2; border-color: #c4ccd4; color: #3d4b57; }
+.pill.approved, .pill.available { background: var(--venous-wash); border-color: #a8c4de; color: #1d4469; }
+.pill.fulfilled, .pill.passed, .pill.paid, .pill.released { background: var(--ok-wash); border-color: #a9d4bf; color: #1c5039; }
+.pill.rejected, .pill.failed, .pill.expired, .pill.discarded { background: var(--heme-wash); border-color: #e9b4c0; color: #6d0b1f; }
+.pill.cancelled, .pill.reserved, .pill.unpaid, .pill.refunded { background: #eceff2; border-color: #c4ccd4; color: #3d4b57; }
+
+/* ---- home: blood board ---- */
+.board { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .6rem; }
+.slot { text-align: left; background: var(--paper); border: 1.5px solid var(--line); border-radius: 10px; padding: .7rem .8rem .6rem; cursor: pointer; font: inherit; color: inherit; position: relative; overflow: hidden; }
+.slot:hover { border-color: var(--ink); }
+.slot[aria-pressed=true] { border-color: var(--heme); box-shadow: 0 0 0 2px var(--heme); }
+.slot .count { display: block; font: 800 1.9rem/1 var(--display); margin-top: .5rem; }
+.slot .sub { font-size: .78rem; color: var(--ink-soft); }
+.slot .fill { position: absolute; left: 0; bottom: 0; height: 5px; background: var(--heme); }
+.slot.empty-slot .count { color: var(--ink-soft); }
+@media (min-width: 900px) { .hero { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); align-items: end; } }
+@media (max-width: 520px) { .board { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+.bank { display: grid; gap: .6rem; }
+.stockrow { display: flex; flex-wrap: wrap; gap: .3rem; }
+.stockrow span { font-size: .8rem; font-weight: 600; padding: .05rem .4rem; border-radius: 5px; background: var(--saline); color: var(--ink-soft); border: 1px solid var(--line); }
+.stockrow span.has { background: var(--ink); color: #fff; border-color: var(--ink); }
+.stockrow span.hit { background: var(--heme); border-color: var(--heme); color: #fff; }
+.datebox { width: 64px; flex: none; align-self: flex-start; text-align: center; border: 1.5px solid var(--ink); border-radius: 8px; overflow: hidden; background: var(--paper); font-family: var(--display); }
+.datebox b { display: block; background: var(--ink); color: #fff; font-size: .75rem; padding: .1rem 0; }
+.datebox span { display: block; font-size: 1.6rem; font-weight: 800; line-height: 1.3; }
+.drive { display: flex; gap: .9rem; }
+.bar { height: 10px; background: var(--line); border-radius: 99px; overflow: hidden; }
+.bar > i { display: block; height: 100%; background: var(--heme); }
+.bar.venous > i { background: var(--venous); }
+.stat { font: 800 2.2rem/1 var(--display); }
+.timeline { list-style: none; padding: 0; margin: 0; border-left: 3px solid var(--line); margin-left: .4rem; }
+.timeline li { padding: 0 0 1rem 1rem; position: relative; }
+.timeline li::before { content: ''; position: absolute; left: -9px; top: .35rem; width: 15px; height: 15px; border-radius: 50%; background: var(--paper); border: 3px solid var(--ink-soft); }
+.timeline li:last-child::before { border-color: var(--heme); background: var(--heme); }
+.msgs { display: flex; flex-direction: column; gap: .5rem; max-height: 320px; overflow-y: auto; padding: .25rem; }
+.msg { max-width: 80%; padding: .5rem .75rem; border-radius: 12px; background: var(--saline); border: 1px solid var(--line); }
+.msg.mine { align-self: flex-end; background: var(--venous-wash); border-color: #b5cde4; }
+.bags { display: flex; gap: .4rem; flex-wrap: wrap; }
+.bags code { background: var(--saline); border: 1px dashed var(--ink-soft); border-radius: 5px; padding: .1rem .4rem; font-size: .85rem; }
+.low { color: var(--heme); font-weight: 700; }
+.tiers { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: .6rem; }
+.tier { border: 1.5px solid var(--line); border-radius: 9px; padding: .6rem .75rem; background: var(--paper); }
+.tier.now { border-color: var(--heme); background: var(--heme-wash); }
+.skeleton { background: linear-gradient(90deg, var(--line), #e9eef2, var(--line)); background-size: 200% 100%; animation: sk 1.2s linear infinite; border-radius: 8px; height: 5rem; }
+@keyframes sk { to { background-position: -200% 0; } }
+@media (prefers-reduced-motion: reduce) { .skeleton { animation: none; } html { scroll-behavior: auto; } }

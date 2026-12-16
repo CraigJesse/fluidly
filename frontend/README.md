@@ -1,16 +1,25 @@
-# React + Vite
+# Fluidly frontend
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Fluidly is the React and Vite interface for the blood donation tracking system. The homepage shows partner blood banks and live stock; signed-in users get role-specific donor, requester, or blood bank admin pages.
 
-Currently, two official plugins are available:
+## Run locally
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+From this directory, install dependencies and start Vite:
 
-## React Compiler
+```sh
+npm install
+npm run dev
+```
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+The Vite development server proxies `/api` to the PHP service at `http://localhost:8000` by default. Set `VITE_API_URL` in `.env.local` to a different API base URL (including `/api`). The PHP backend and MySQL database setup is documented in the repository [README](../README.md).
 
-## Expanding the ESLint configuration
+## Available commands
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+```sh
+npm run dev      # start the local development server
+npm run build    # create the production bundle in dist/
+npm run preview  # serve the production bundle locally
+npm run lint     # check the frontend source with ESLint
+```
+
+For Vercel or Netlify deployment, set the project root to `frontend` and configure `VITE_API_URL` for the deployed PHP API.

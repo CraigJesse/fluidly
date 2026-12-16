@@ -2,12 +2,23 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>frontend</title>
+    <!-- Browser tab icon (file lives in /public) -->
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <title>Fluidly</title>
+
+    <!-- Loads Cal Sans (headings) and Google Sans (subheadings) from Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cal+Sans&family=Google+Sans:ital,wght@0,400..700;1,400..700&display=swap"
+      rel="stylesheet"
+    />
   </head>
   <body>
+    <!-- React renders the whole app inside this div -->
     <div id="root"></div>
+    <!-- Entry point: starts the React app -->
     <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>
