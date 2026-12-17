@@ -1,4 +1,4 @@
-import { Link } from 'react-router-dom';
+import { Link } from 'react-router-dom'
 
 /* button components */
 
@@ -44,10 +44,10 @@ const css = `
   .btn-secondary:hover {
     background: var(--color-blue-dark);
   }
-`;
+`
 
 function Button({ children, to, variant = 'primary', onClick, type = 'button' }) {
-  const className = `btn btn-${variant}`;
+  const className = `btn btn-${variant}`
 
   // Link if a destination is given, otherwise a regular button
   const element = to ? (
@@ -58,7 +58,7 @@ function Button({ children, to, variant = 'primary', onClick, type = 'button' })
     <button type={type} className={className} onClick={onClick}>
       {children}
     </button>
-  );
+  )
 
   return (
     <>
@@ -68,7 +68,7 @@ function Button({ children, to, variant = 'primary', onClick, type = 'button' })
       </style>
       {element}
     </>
-  );
+  )
 }
 
-export default Button;
+export default Button

@@ -1,10 +1,10 @@
-import { useState } from 'react';
-import { NavLink, Link, useNavigate } from 'react-router-dom';
-import { Menu, X } from 'lucide-react';
-import Button from './Button';
-import logo from '../assets/logo/logo-red.svg';
-import { useAuth } from '../hooks';
-import { roleHome } from '../format';
+import { useState } from 'react'
+import { NavLink, Link, useNavigate } from 'react-router-dom'
+import { Menu, X } from 'lucide-react'
+import Button from './Button'
+import logo from '../assets/logo/logo-red.svg'
+import { useAuth } from '../hooks'
+import { roleHome } from '../format'
 
 /* NAVBAR COMPONENT (JSX + CSS in one file) */
 
@@ -119,14 +119,14 @@ const css = `
       transform: translateY(0);
     }
   }
-`;
+`
 
 // Nav items in one list, so adding or renaming a link is a one-line change
 function Navbar() {
-  const { user, logout } = useAuth();
-  const navigate = useNavigate();
+  const { user, logout } = useAuth()
+  const navigate = useNavigate()
   // Tracks whether the mobile menu is open
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState(false)
   const links = [
     { label: 'Home', to: '/' },
     { label: user ? 'Dashboard' : 'Account', to: user ? roleHome(user) : '/account' },
@@ -135,20 +135,29 @@ function Navbar() {
           { label: 'Blood inventory', to: '/admin/inventory' },
           { label: 'Requests', to: '/admin/requests' },
           { label: 'Donations', to: '/admin/donations' },
+          { label: 'Accounts', to: '/admin/accounts' },
+          { label: 'Database', to: '/admin/database' },
           { label: 'Drives', to: '/admin/drives' },
           { label: 'Bank details and news', to: '/admin/content' },
         ]
       : user?.role === 'patient'
-        ? [{ label: 'Find blood', to: '/find' }, { label: 'My requests', to: '/requests' }]
-        : [{ label: 'Donate', to: user ? '/donor/activity' : '/donate' }, { label: 'Request', to: user ? '/find' : '/request' }]),
+        ? [
+            { label: 'Find blood', to: '/find' },
+            { label: 'My requests', to: '/requests' },
+          ]
+        : [
+            { label: 'Donate', to: user ? '/donor/activity' : '/donate' },
+            { label: 'Request', to: user ? '/find' : '/request' },
+          ]),
     { label: 'About Us', to: '/#about' },
     { label: 'Contact us', to: '/#contact' },
-  ];
+  ]
 
   async function signOut() {
-    await logout();
-    setOpen(false);
-    navigate('/');
+    if (!window.confirm('Do you want to sign out?')) return
+    await logout()
+    setOpen(false)
+    navigate('/')
   }
 
   return (
@@ -179,9 +188,16 @@ function Navbar() {
         </ul>
 
         <div className="navbar-actions">
-          {user
-            ? <button className="btn small" type="button" onClick={signOut}>Sign out</button>
-            : <Button to="/signin">Sign in</Button>}
+          {user ? (
+            <button className="btn small" type="button" onClick={signOut}>
+              Sign out
+            </button>
+          ) : (
+            <>
+              <Button to="/signin">Log in</Button>
+              <Button to="/signup">Sign up</Button>
+            </>
+          )}
 
           <button
             className="navbar-toggle"
@@ -194,7 +210,7 @@ function Navbar() {
         </div>
       </div>
     </header>
-  );
+  )
 }
 
-export default Navbar;
+export default Navbar

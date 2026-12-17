@@ -14,10 +14,13 @@ export function useFetch(path) {
   useEffect(() => {
     if (!key) return undefined
     let live = true
-    api.get(path)
+    api
+      .get(path)
       .then((r) => live && setRes({ key, data: r.data, error: null }))
       .catch((e) => live && setRes({ key, data: null, error: errMsg(e) }))
-    return () => { live = false }
+    return () => {
+      live = false
+    }
   }, [key, path])
 
   const reload = useCallback(() => setTick((t) => t + 1), [])
@@ -37,7 +40,13 @@ export function useForm(initial) {
     value: values[name] ?? '',
     onChange: (e) => setValues((v) => ({ ...v, [name]: e.target.value })),
   })
-  return { values, bind, set: (name, value) => setValues((v) => ({ ...v, [name]: value })), reset: () => setValues(initial), setValues }
+  return {
+    values,
+    bind,
+    set: (name, value) => setValues((v) => ({ ...v, [name]: value })),
+    reset: () => setValues(initial),
+    setValues,
+  }
 }
 
 /** Run an async action with busy + error + success state. */

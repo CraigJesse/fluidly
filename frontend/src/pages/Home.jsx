@@ -1,10 +1,10 @@
-import { useState } from 'react';
-import useEmblaCarousel from 'embla-carousel-react';
-import { MapPin, Search, Star, User } from 'lucide-react';
-import Button from '../components/Button';
-import Reveal from '../components/Reveal';
-import { BankSearch, Board, NewsList } from '../components';
-import heroImg from '../assets/image/hero-img.png';
+import { useState } from 'react'
+import useEmblaCarousel from 'embla-carousel-react'
+import { MapPin, Search, Star, User } from 'lucide-react'
+import Button from '../components/Button'
+import Reveal from '../components/Reveal'
+import { BankSearch, Board, NewsList } from '../components'
+import heroImg from '../assets/image/hero-img.png'
 /* ==== HOMEPAGE ==== */
 
 /* CSS DESIGNS */
@@ -171,78 +171,122 @@ const css = `
     .steps { grid-template-columns: 1fr; }
     .about-box { border-radius: 20px; }
   }
-`;
+`
 
 // ----- Content -----
 const donorSteps = [
-  { title: 'Create Your Profile & Log In', text: 'Sign up with your basic details, blood type, and medical history, or log in with credentials provided by a partner blood bank and select Donor as your account type.' },
-  { title: 'Explore Drives & Check Compatibility', text: 'Browse nearby blood banks, upcoming donation drives, and compatible blood types right from your personalized dashboard.' },
-  { title: 'Donate at a Partner Blood Bank', text: 'Visit your chosen blood bank location to donate. The blood bank admin logs your donation directly into your profile.' },
-  { title: 'Track History & Earn Credits', text: 'View your past and upcoming donation schedule and collect donor credits that unlock tiers and future benefits.' },
-];
+  {
+    title: 'Create Your Profile & Log In',
+    text: 'Sign up with your basic details, blood type, and medical history, or log in with credentials provided by a partner blood bank and select Donor as your account type.',
+  },
+  {
+    title: 'Explore Drives & Check Compatibility',
+    text: 'Browse nearby blood banks, upcoming donation drives, and compatible blood types right from your personalized dashboard.',
+  },
+  {
+    title: 'Donate at a Partner Blood Bank',
+    text: 'Visit your chosen blood bank location to donate. The blood bank admin logs your donation directly into your profile.',
+  },
+  {
+    title: 'Track History & Earn Credits',
+    text: 'View your past and upcoming donation schedule and collect donor credits that unlock tiers and future benefits.',
+  },
+]
 
 const requesterSteps = [
-  { title: 'Register & Select Patient Role', text: 'Create an account with your personal details, blood type, and medical history, then log in as a Patient to access your request dashboard.' },
-  { title: 'Search Compatible Blood Availability', text: 'Filter participating blood banks to instantly view available stocks matching your compatible blood types.' },
-  { title: 'Submit a Blood Request', text: 'Fill out the online request form and complete processing as an individual, through an accredited organization, or using earned credits.' },
-  { title: 'Track Your Request in Real Time', text: 'Monitor your order status from blood bank review to approval and release directly from your dashboard.' },
-];
+  {
+    title: 'Register & Select Patient Role',
+    text: 'Create an account with your personal details, blood type, and medical history, then log in as a Patient to access your request dashboard.',
+  },
+  {
+    title: 'Search Compatible Blood Availability',
+    text: 'Filter participating blood banks to instantly view available stocks matching your compatible blood types.',
+  },
+  {
+    title: 'Submit a Blood Request',
+    text: 'Fill out the online request form and complete processing as an individual, through an accredited organization, or using earned credits.',
+  },
+  {
+    title: 'Track Your Request in Real Time',
+    text: 'Monitor your order status from blood bank review to approval and release directly from your dashboard.',
+  },
+]
 
 const reviews = [
-  { name: 'Alvin S.', rating: 4, text: '"Using Fluidly made donating blood so much easier to keep track of. I can check upcoming blood drives, see my past donation dates, and watch my donor credits build up every time I give."' },
-  { name: 'Clarissa D', rating: 5, text: '"When my dad needed blood urgently, we didn\'t have to panic and post all over social media anymore. We checked compatible blood availability right on Fluidly, sent a request, and tracked the approval status until it was ready."' },
-  { name: 'Mark V.', rating: 4, text: '"Signing up took just a couple of minutes, and seeing which blood types I\'m compatible with helped me understand how my donation actually helps. Once I donated at the blood bank, my record showed up right on my dashboard."' },
-  { name: 'Patricia L.', rating: 5, text: '"The real-time request tracker gave our family so much peace of mind while waiting. Instead of guessing if our request went through, we could see every update from blood bank review to release right on the site."' },
-];
+  {
+    name: 'Alvin S.',
+    rating: 4,
+    text: '"Using Fluidly made donating blood so much easier to keep track of. I can check upcoming blood drives, see my past donation dates, and watch my donor credits build up every time I give."',
+  },
+  {
+    name: 'Clarissa D',
+    rating: 5,
+    text: '"When my dad needed blood urgently, we didn\'t have to panic and post all over social media anymore. We checked compatible blood availability right on Fluidly, sent a request, and tracked the approval status until it was ready."',
+  },
+  {
+    name: 'Mark V.',
+    rating: 4,
+    text: '"Signing up took just a couple of minutes, and seeing which blood types I\'m compatible with helped me understand how my donation actually helps. Once I donated at the blood bank, my record showed up right on my dashboard."',
+  },
+  {
+    name: 'Patricia L.',
+    rating: 5,
+    text: '"The real-time request tracker gave our family so much peace of mind while waiting. Instead of guessing if our request went through, we could see every update from blood bank review to release right on the site."',
+  },
+]
 
 function Home() {
-  const [query, setQuery] = useState('');
-  const [searched, setSearched] = useState(false);
-  const [mapBounds, setMapBounds] = useState('120.86,14.48,121.10,14.72');
-  const [mapMarker, setMapMarker] = useState('');
-  const [typeId, setTypeId] = useState(null);
-  const [compatible, setCompatible] = useState(true);
+  const [query, setQuery] = useState('')
+  const [searched, setSearched] = useState(false)
+  const [mapBounds, setMapBounds] = useState('120.86,14.48,121.10,14.72')
+  const [mapMarker, setMapMarker] = useState('')
+  const [typeId, setTypeId] = useState(null)
+  const [compatible, setCompatible] = useState(true)
 
   // Draggable carousel (Embla handles mouse and touch dragging)
-    const [emblaRef] = useEmblaCarousel({ loop: true, align: 'start', dragFree: true });
-    const loopedReviews = [...reviews, ...reviews, ...reviews];
+  const [emblaRef] = useEmblaCarousel({ loop: true, align: 'start', dragFree: true })
+  const loopedReviews = [...reviews, ...reviews, ...reviews]
 
   async function handleSearch(e) {
-    e.preventDefault();
-    const location = query.trim();
+    e.preventDefault()
+    const location = query.trim()
     if (!location) {
-      setSearched(false);
-      setMapBounds('120.86,14.48,121.10,14.72');
-      setMapMarker('');
-      return;
+      setSearched(false)
+      setMapBounds('120.86,14.48,121.10,14.72')
+      setMapMarker('')
+      return
     }
     try {
-      const response = await fetch(`https://nominatim.openstreetmap.org/search?format=json&limit=1&countrycodes=ph&q=${encodeURIComponent(location)}`);
-      const [place] = await response.json();
+      const response = await fetch(
+        `https://nominatim.openstreetmap.org/search?format=json&limit=1&countrycodes=ph&q=${encodeURIComponent(location)}`,
+      )
+      const [place] = await response.json()
       if (!place) {
-        setSearched(false);
-        return;
+        setSearched(false)
+        return
       }
-      const lat = Number(place.lat);
-      const lon = Number(place.lon);
-      setMapBounds(`${lon - 0.08},${lat - 0.06},${lon + 0.08},${lat + 0.06}`);
-      setMapMarker(`&marker=${lat},${lon}`);
-      setSearched(true);
+      const lat = Number(place.lat)
+      const lon = Number(place.lon)
+      setMapBounds(`${lon - 0.08},${lat - 0.06},${lon + 0.08},${lat + 0.06}`)
+      setMapMarker(`&marker=${lat},${lon}`)
+      setSearched(true)
     } catch {
-      setSearched(false);
+      setSearched(false)
     }
   }
 
   // "Get to know us" button scrolls to the About section
   function scrollToAbout() {
-    document.getElementById('about')?.scrollIntoView({ behavior: 'smooth' });
+    document.getElementById('about')?.scrollIntoView({ behavior: 'smooth' })
   }
 
   return (
     <div className="home">
-      <style href="fluidly-home" precedence="default">{css}</style>
+      <style href="fluidly-home" precedence="default">
+        {css}
+      </style>
 
-            {/* 1. HERO */}
+      {/* 1. HERO */}
       <section className="container">
         <Reveal direction="down">
           <div className="hero">
@@ -250,14 +294,15 @@ function Home() {
             <div className="hero-content">
               <h1 className="hero-title">Connecting life, one drop at a time</h1>
               <p className="hero-text">
-                Fluidly is a centralized blood donation and request platform designed to bridge
-                the gap between willing donors and patients in urgent need. By streamlining donor
-                scheduling, real-time blood type matching, and blood bank coordination, we remove
-                the delays that stand between generosity and saving a life.
+                Fluidly is a centralized blood donation and request platform designed to bridge the gap between willing
+                donors and patients in urgent need. By streamlining donor scheduling, real-time blood type matching, and
+                blood bank coordination, we remove the delays that stand between generosity and saving a life.
               </p>
               <div className="hero-actions">
                 <Button to="/signin">Sign in</Button>
-                <Button variant="secondary" onClick={scrollToAbout}>Get to know us</Button>
+                <Button variant="secondary" onClick={scrollToAbout}>
+                  Get to know us
+                </Button>
               </div>
             </div>
           </div>
@@ -268,7 +313,9 @@ function Home() {
       <section className="container section">
         <Reveal>
           <h2 className="how-title">
-            HOW WE BRIDGE THE GAP:<br />Connecting you to bloodbanks
+            HOW WE BRIDGE THE GAP:
+            <br />
+            Connecting you to bloodbanks
           </h2>
           <div className="how-grid">
             <div>
@@ -334,7 +381,15 @@ function Home() {
             <h3 className="how-heading navy">Available blood by type</h3>
             <Board value={typeId} onChange={setTypeId} />
             <div style={{ marginTop: 'var(--space-md)' }}>
-              <BankSearch q={query} setQ={setQuery} typeId={typeId} setTypeId={setTypeId} compatible={compatible} setCompatible={setCompatible} showRequest={false} />
+              <BankSearch
+                q={query}
+                setQ={setQuery}
+                typeId={typeId}
+                setTypeId={setTypeId}
+                compatible={compatible}
+                setCompatible={setCompatible}
+                showRequest={false}
+              />
             </div>
           </div>
         </Reveal>
@@ -345,12 +400,11 @@ function Home() {
         <Reveal>
           <h2 className="about-title">Who are we and What do we do?</h2>
           <div className="about-box">
-            Fluidly is a centralized blood donation system designed to bridge the gap between
-            willing donors, patients in need, and partner blood banks. By replacing uncertain
-            social media appeals with fast, structured blood bank matching, we make searching for
-            compatible blood and managing donations effortless. From tracking donor history and
-            credits to submitting and monitoring urgent blood requests in real time, Fluidly
-            ensures life-saving connections happen smoothly when every second counts.
+            Fluidly is a centralized blood donation system designed to bridge the gap between willing donors, patients
+            in need, and partner blood banks. By replacing uncertain social media appeals with fast, structured blood
+            bank matching, we make searching for compatible blood and managing donations effortless. From tracking donor
+            history and credits to submitting and monitoring urgent blood requests in real time, Fluidly ensures
+            life-saving connections happen smoothly when every second counts.
           </div>
         </Reveal>
       </section>
@@ -372,7 +426,7 @@ function Home() {
               Hear about how fluidly connects people and lives together seamlessly and conveniently.
             </p>
           </div>
-            <div className="embla" ref={emblaRef}>
+          <div className="embla" ref={emblaRef}>
             <div className="embla-track">
               {loopedReviews.map((r, i) => (
                 <div className="embla-slide" key={`${r.name}-${i}`}>
@@ -394,7 +448,7 @@ function Home() {
         </Reveal>
       </section>
     </div>
-  );
+  )
 }
 
-export default Home;
+export default Home

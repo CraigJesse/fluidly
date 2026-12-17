@@ -1,5 +1,5 @@
 <?php
-// Single entry point. Run with:  php -S localhost:8000 -t public public/index.php
+// JSON API entry point. Use router.php to serve the frontend and route /api requests.
 declare(strict_types=1);
 
 require __DIR__ . '/../src/core.php';

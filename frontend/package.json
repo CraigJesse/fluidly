@@ -5,8 +5,10 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "dev:api": "cd .. && php -S localhost:8000 -t backend/public backend/public/index.php",
     "build": "vite build",
     "lint": "eslint .",
+    "format": "npx prettier@3.6.2 --write src *.js",
     "preview": "vite preview"
   },
   "dependencies": {

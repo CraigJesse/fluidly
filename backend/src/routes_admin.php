@@ -10,6 +10,31 @@ function admin_loc(): int
     return (int)$u['location']['location_id'];
 }
 
+route('GET', '/api/admin/accounts', function () {
+    admin_loc();
+    return ['accounts' => rows("SELECT u.user_id, u.email, u.password, u.is_admin, u.created_at,
+        COALESCE(d.name, p.name) AS name,
+        COALESCE(d.contact_number, p.contact_number) AS contact_number,
+        COALESCE(d.address, p.address) AS address,
+        t.label AS bloodtype,
+        CASE WHEN u.is_admin = 1 THEN 'Admin' ELSE 'Donor and patient' END AS account_type
+        FROM users u
+        LEFT JOIN donor d ON d.user_id = u.user_id
+        LEFT JOIN patient p ON p.user_id = u.user_id
+        LEFT JOIN blood_type t ON t.bloodtype_id = COALESCE(d.bloodtype_id, p.bloodtype_id)
+        ORDER BY u.created_at DESC, u.user_id DESC LIMIT 500")];
+});
+
+// read-only database viewer; only names returned by SHOW TABLES are ever queried
+route('GET', '/api/admin/database', function () {
+    admin_loc();
+    $tables = array_map(fn($r) => array_values($r)[0], rows('SHOW TABLES'));
+    $table = in_array($_GET['table'] ?? '', $tables, true) ? $_GET['table'] : 'users';
+    $columns = array_column(rows("SHOW COLUMNS FROM `$table`"), 'Field');
+    return ['tables' => $tables, 'table' => $table, 'columns' => $columns,
+        'rows' => rows("SELECT * FROM `$table` LIMIT 500")];
+});
+
 route('GET', '/api/admin/summary', function () {
     $loc = admin_loc();
     sweep_expired();

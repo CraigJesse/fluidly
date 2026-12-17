@@ -10,7 +10,7 @@ USE fluidly;
 
 SET FOREIGN_KEY_CHECKS = 0;
 DROP VIEW  IF EXISTS v_available_stock;
-DROP TABLE IF EXISTS request_message, request_status_log, blood_release, request_form,
+DROP TABLE IF EXISTS request_message, request_status_log, blood_release, request_form, user_session,
                      credit_transaction, credit_account, drive_signup, donation_drive, news,
                      blood_unit, donation, patient, donor, users, donation_location,
                      blood_compatibility, credit_tier, blood_type;
@@ -64,7 +64,7 @@ CREATE TABLE donation_location (
 CREATE TABLE users (
   user_id       INT UNSIGNED NOT NULL AUTO_INCREMENT,
   email         VARCHAR(120) NOT NULL,
-  password_hash VARCHAR(255) NOT NULL,
+  password      VARCHAR(255) NOT NULL,
   is_admin      TINYINT(1) NOT NULL DEFAULT 0,
   location_id   INT UNSIGNED NULL,
   created_at    DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,

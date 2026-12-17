@@ -143,7 +143,7 @@ route('POST', '/api/auth/signup', function () {
     if (val('SELECT 1 FROM users WHERE email = ?', [$email])) fail('An account with this email already exists. Try logging in.', 409, ['field' => 'email']);
 
     transaction(function () use ($name, $birthday, $sex, $email, $phone, $type, $password, $address, $illness) {
-        run('INSERT INTO users (email, password_hash) VALUES (?, ?)', [$email, password_hash($password, PASSWORD_DEFAULT)]);
+        run('INSERT INTO users (email, password) VALUES (?, ?)', [$email, $password]);
         $uid = insert_id();
         // Do not attach a walk-in record based on email alone. An admin must verify identity first.
         run('INSERT INTO donor (user_id, name, birthday, sex, address, bloodtype_id, contact_number, email, illness_history) VALUES (?,?,?,?,?,?,?,?,?)',
@@ -160,8 +160,8 @@ route('POST', '/api/auth/login', function () {
     $b = body();
     $email = strtolower(trim((string)($b['email'] ?? '')));
     $role = v_enum($b, 'role', ['donor', 'patient', 'admin'], 'account type');
-    $u = row('SELECT user_id, password_hash, is_admin FROM users WHERE email = ?', [$email]);
-    if (!$u || !password_verify((string)($b['password'] ?? ''), $u['password_hash'])) fail('Wrong email or password.', 401);
+    $u = row('SELECT user_id, password, is_admin FROM users WHERE email = ?', [$email]);
+    if (!$u || $u['password'] !== (string)($b['password'] ?? '')) fail('Wrong email or password.', 401);
     if ((bool)$u['is_admin'] && $role !== 'admin') fail('This is a blood bank admin account. Choose Blood bank admin.', 403);
     if (!(bool)$u['is_admin'] && $role === 'admin') fail('This account is not a blood bank admin.', 403);
     start_session();

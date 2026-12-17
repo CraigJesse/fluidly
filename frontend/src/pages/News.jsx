@@ -12,9 +12,13 @@ export default function Article() {
       <DataState state={state}>
         {(n) => (
           <article className="stack">
-            <div className="small muted">{n.category} · {fmtDate(n.published_at)}</div>
+            <div className="small muted">
+              {n.category} · {fmtDate(n.published_at)}
+            </div>
             <h1 style={{ fontSize: '2.2rem' }}>{n.title}</h1>
-            {n.body.split('\n\n').map((p, i) => <p key={i}>{p}</p>)}
+            {n.body.split('\n\n').map((p, i) => (
+              <p key={i}>{p}</p>
+            ))}
           </article>
         )}
       </DataState>

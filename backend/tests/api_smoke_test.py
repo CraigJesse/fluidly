@@ -1,5 +1,6 @@
 # End-to-end API check. Needs the backend running and a freshly seeded database:
-#   mysql -u root < database/schema.sql && mysql -u root < database/seed.sql
+#   mysql -u root < database/schema.sql && mysql -u root < database/reference.sql
+#   mysql -u root < database/mock_data.sql
 #   python backend/tests/api_smoke_test.py      (pip install requests)
 import os
 import random

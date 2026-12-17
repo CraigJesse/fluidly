@@ -8,9 +8,29 @@ function Eligibility({ e }) {
   return (
     <div className="panel">
       <h3>Can I donate?</h3>
-      {e.eligible
-        ? <><p><b style={{ color: 'var(--ok)' }}>Yes, you are eligible.</b></p><p className="small muted">{e.last_donation ? `Your last donation was on ${fmtDate(e.last_donation)}.` : 'You have not donated with us yet.'}</p></>
-        : <><p><b>Not yet. {e.days_left} more day{e.days_left === 1 ? '' : 's'}.</b></p><p className="small muted">You can donate again on {fmtDate(e.next_eligible)}. Your body needs time to rebuild red cells.</p></>}
+      {e.eligible ? (
+        <>
+          <p>
+            <b style={{ color: 'var(--ok)' }}>Yes, you are eligible.</b>
+          </p>
+          <p className="small muted">
+            {e.last_donation
+              ? `Your last donation was on ${fmtDate(e.last_donation)}.`
+              : 'You have not donated with us yet.'}
+          </p>
+        </>
+      ) : (
+        <>
+          <p>
+            <b>
+              Not yet. {e.days_left} more day{e.days_left === 1 ? '' : 's'}.
+            </b>
+          </p>
+          <p className="small muted">
+            You can donate again on {fmtDate(e.next_eligible)}. Your body needs time to rebuild red cells.
+          </p>
+        </>
+      )}
     </div>
   )
 }
@@ -18,14 +38,23 @@ function Eligibility({ e }) {
 function CreditCard({ c }) {
   return (
     <div className="panel stack">
-      <div className="row between"><h3 style={{ margin: 0 }}>Credits</h3><span className="pill approved">{c.tier.name} tier</span></div>
+      <div className="row between">
+        <h3 style={{ margin: 0 }}>Credits</h3>
+        <span className="pill approved">{c.tier.name} tier</span>
+      </div>
       <div className="stat">{c.balance}</div>
-      <div className="bar" role="progressbar" aria-valuenow={c.tier.progress_pct} aria-valuemin="0" aria-valuemax="100"><i style={{ width: `${c.tier.progress_pct}%` }} /></div>
+      <div className="bar" role="progressbar" aria-valuenow={c.tier.progress_pct} aria-valuemin="0" aria-valuemax="100">
+        <i style={{ width: `${c.tier.progress_pct}%` }} />
+      </div>
       <p className="small muted" style={{ margin: 0 }}>
-        {c.tier.next ? `${c.tier.next.points_needed} more points to reach ${c.tier.next.name}.` : 'You have reached the top tier.'}
+        {c.tier.next
+          ? `${c.tier.next.points_needed} more points to reach ${c.tier.next.name}.`
+          : 'You have reached the top tier.'}
         {c.tier.bonus_pct > 0 && ` Your tier adds ${c.tier.bonus_pct}% to each donation.`}
       </p>
-      <Link to="/donor/credits" className="small">See how credits work</Link>
+      <Link to="/donor/credits" className="small">
+        See how credits work
+      </Link>
     </div>
   )
 }
@@ -39,39 +68,76 @@ export function DonorDashboard() {
           <div className="row between">
             <div>
               <h1 style={{ fontSize: '2.2rem' }}>Hello, {d.donor.name.split(' ')[0]}</h1>
-              <p className="muted">{d.stats.donations} donation{d.stats.donations === 1 ? '' : 's'} so far, {d.stats.units} unit{d.stats.units === 1 ? '' : 's'} of blood. Each unit can help up to three patients.</p>
+              <p className="muted">
+                {d.stats.donations} donation{d.stats.donations === 1 ? '' : 's'} so far, {d.stats.units} unit
+                {d.stats.units === 1 ? '' : 's'} of blood. Each unit can help up to three patients.
+              </p>
             </div>
-            <div className="row"><span className="small muted">Your type</span><BloodTag label={d.donor.bloodtype} size="big" /></div>
+            <div className="row">
+              <span className="small muted">Your type</span>
+              <BloodTag label={d.donor.bloodtype} size="big" />
+            </div>
           </div>
           <div className="grid three">
             <Eligibility e={d.eligibility} />
             <CreditCard c={d.credits} />
             <div className="panel stack">
               <h3>Need blood yourself?</h3>
-              <p className="small muted" style={{ margin: 0 }}>Donors can file a request too, and pay with credits.</p>
-              <div className="row"><Link className="btn small" to="/request/new">Request blood</Link><Link className="btn small ghost" to="/requests">My requests</Link></div>
+              <p className="small muted" style={{ margin: 0 }}>
+                Donors can file a request too, and pay with credits.
+              </p>
+              <div className="row">
+                <Link className="btn small" to="/request/new">
+                  Request blood
+                </Link>
+                <Link className="btn small ghost" to="/requests">
+                  My requests
+                </Link>
+              </div>
             </div>
           </div>
-          <div className="panel"><h2>Blood compatibility</h2><CompatPanel compat={d.compatibility} label={d.donor.bloodtype} /></div>
+          <div className="panel">
+            <h2>Blood compatibility</h2>
+            <CompatPanel compat={d.compatibility} label={d.donor.bloodtype} />
+          </div>
           <div className="grid two">
             <div className="stack">
-              <div className="row between"><h2 style={{ margin: 0 }}>Coming up</h2><Link to="/donor/activity" className="small">All activity</Link></div>
-              {d.upcoming.length === 0
-                ? <Empty title="No upcoming donation">Join a drive from the <Link to="/donor/activity">activity page</Link>.</Empty>
-                : d.upcoming.map((u) => (
-                  <div key={u.drive_id} className="panel"><b>{u.title}</b><div className="small muted">{fmtDate(u.drive_date)}, {fmtTime(u.start_time)} · {u.venue}</div></div>
-                ))}
+              <div className="row between">
+                <h2 style={{ margin: 0 }}>Coming up</h2>
+                <Link to="/donor/activity" className="small">
+                  All activity
+                </Link>
+              </div>
+              {d.upcoming.length === 0 ? (
+                <Empty title="No upcoming donation">
+                  Join a drive from the <Link to="/donor/activity">activity page</Link>.
+                </Empty>
+              ) : (
+                d.upcoming.map((u) => (
+                  <div key={u.drive_id} className="panel">
+                    <b>{u.title}</b>
+                    <div className="small muted">
+                      {fmtDate(u.drive_date)}, {fmtTime(u.start_time)} · {u.venue}
+                    </div>
+                  </div>
+                ))
+              )}
             </div>
             <div className="stack">
               <h2 style={{ margin: 0 }}>Recent donations</h2>
-              {d.recent.length === 0
-                ? <Empty title="No donations yet">Your first donation is recorded by the blood bank staff.</Empty>
-                : d.recent.map((r) => (
+              {d.recent.length === 0 ? (
+                <Empty title="No donations yet">Your first donation is recorded by the blood bank staff.</Empty>
+              ) : (
+                d.recent.map((r) => (
                   <div key={r.donation_id} className="panel row between">
-                    <div><b>{fmtDate(r.donation_date)}</b><div className="small muted">{r.location_name}</div></div>
+                    <div>
+                      <b>{fmtDate(r.donation_date)}</b>
+                      <div className="small muted">{r.location_name}</div>
+                    </div>
                     <StatusPill status={r.test_result} />
                   </div>
-                ))}
+                ))
+              )}
             </div>
           </div>
         </div>
@@ -91,30 +157,87 @@ export function DonorActivity() {
           <>
             <div className="stack">
               <h2>Future donations</h2>
-              {a.upcoming.length === 0 ? <Empty title="Nothing planned">Pick a drive below.</Empty> : (
-                <div className="grid two">{a.upcoming.map((u) => (
-                  <div key={u.drive_id} className="panel"><b>{u.title}</b><div className="small muted">{fmtDate(u.drive_date)}, {fmtTime(u.start_time)} to {fmtTime(u.end_time)}</div><div className="small">{u.location_name} · {u.venue}</div></div>
-                ))}</div>
+              {a.upcoming.length === 0 ? (
+                <Empty title="Nothing planned">Pick a drive below.</Empty>
+              ) : (
+                <div className="grid two">
+                  {a.upcoming.map((u) => (
+                    <div key={u.drive_id} className="panel">
+                      <b>{u.title}</b>
+                      <div className="small muted">
+                        {fmtDate(u.drive_date)}, {fmtTime(u.start_time)} to {fmtTime(u.end_time)}
+                      </div>
+                      <div className="small">
+                        {u.location_name} · {u.venue}
+                      </div>
+                    </div>
+                  ))}
+                </div>
               )}
             </div>
             <div className="stack">
               <h2>Join a drive</h2>
-              {!a.eligibility.eligible && <p className="small muted">You can donate again from {fmtDate(a.eligibility.next_eligible)}. Drives before that date cannot be booked.</p>}
+              {!a.eligibility.eligible && (
+                <p className="small muted">
+                  You can donate again from {fmtDate(a.eligibility.next_eligible)}. Drives before that date cannot be
+                  booked.
+                </p>
+              )}
               <DataState state={open} rows={1}>
-                {({ drives }) => drives.length === 0 ? <Empty title="No upcoming drives" /> : (
-                  <div className="grid two">{drives.map((d) => <DriveCard key={d.drive_id} drive={d} onChange={() => { state.reload(); open.reload() }} />)}</div>
-                )}
+                {({ drives }) =>
+                  drives.length === 0 ? (
+                    <Empty title="No upcoming drives" />
+                  ) : (
+                    <div className="grid two">
+                      {drives.map((d) => (
+                        <DriveCard
+                          key={d.drive_id}
+                          drive={d}
+                          onChange={() => {
+                            state.reload()
+                            open.reload()
+                          }}
+                        />
+                      ))}
+                    </div>
+                  )
+                }
               </DataState>
             </div>
             <div className="stack">
               <h2>Past donations</h2>
-              {a.past.length === 0 ? <Empty title="No donations recorded yet" /> : (
-                <div className="table-wrap"><table>
-                  <thead><tr><th>When</th><th>Where</th><th>Units</th><th>Lab test</th><th>Bag</th></tr></thead>
-                  <tbody>{a.past.map((p) => (
-                    <tr key={p.donation_id}><td>{fmtDateTime(p.donation_date)}</td><td>{p.location_name}<div className="small muted">{p.address}</div></td><td>{p.units_donated}</td><td><StatusPill status={p.test_result} /></td><td>{p.bags || '—'}</td></tr>
-                  ))}</tbody>
-                </table></div>
+              {a.past.length === 0 ? (
+                <Empty title="No donations recorded yet" />
+              ) : (
+                <div className="table-wrap">
+                  <table>
+                    <thead>
+                      <tr>
+                        <th>When</th>
+                        <th>Where</th>
+                        <th>Units</th>
+                        <th>Lab test</th>
+                        <th>Bag</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {a.past.map((p) => (
+                        <tr key={p.donation_id}>
+                          <td>{fmtDateTime(p.donation_date)}</td>
+                          <td>
+                            {p.location_name}
+                            <div className="small muted">{p.address}</div>
+                          </td>
+                          <td>{p.units_donated}</td>
+                          <td>
+                            <StatusPill status={p.test_result} />
+                          </td>
+                          <td>{p.bags || '—'}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
               )}
             </div>
           </>
@@ -137,25 +260,52 @@ export function DonorCredits() {
               <CreditCard c={d.credits} />
               <div className="panel stack">
                 <h3>How credits work</h3>
-                <p className="small" style={{ margin: 0 }}>Each unit you donate earns {meta?.rules.credits_per_unit} credits once the lab test passes. Higher tiers add a bonus.</p>
-                <p className="small" style={{ margin: 0 }}>Spend {meta?.rules.credits_per_unit} credits per unit when you pay for a blood request. Spending never lowers your tier, because tiers follow the points you have earned in total ({d.credits.lifetime}).</p>
+                <p className="small" style={{ margin: 0 }}>
+                  Each unit you donate earns {meta?.rules.credits_per_unit} credits once the lab test passes. Higher
+                  tiers add a bonus.
+                </p>
+                <p className="small" style={{ margin: 0 }}>
+                  Spend {meta?.rules.credits_per_unit} credits per unit when you pay for a blood request. Spending never
+                  lowers your tier, because tiers follow the points you have earned in total ({d.credits.lifetime}).
+                </p>
               </div>
             </div>
             <div className="tiers">
               {d.tiers.map((t) => (
                 <div key={t.tier_name} className={`tier ${t.tier_name === d.credits.tier.name ? 'now' : ''}`}>
-                  <b>{t.tier_name}</b><div className="small muted">from {t.min_points} points</div><div className="small">{t.bonus_pct ? `+${t.bonus_pct}% per donation` : 'Base rate'}</div>
+                  <b>{t.tier_name}</b>
+                  <div className="small muted">from {t.min_points} points</div>
+                  <div className="small">{t.bonus_pct ? `+${t.bonus_pct}% per donation` : 'Base rate'}</div>
                 </div>
               ))}
             </div>
             <h2>History</h2>
-            {d.transactions.length === 0 ? <Empty title="No credit activity yet" /> : (
-              <div className="table-wrap"><table>
-                <thead><tr><th>Date</th><th>What</th><th>Points</th></tr></thead>
-                <tbody>{d.transactions.map((t) => (
-                  <tr key={t.txn_id}><td>{fmtDateTime(t.created_at)}</td><td>{t.reason}</td><td style={{ fontWeight: 700, color: t.points > 0 ? 'var(--ok)' : 'var(--heme)' }}>{t.points > 0 ? '+' : ''}{t.points}</td></tr>
-                ))}</tbody>
-              </table></div>
+            {d.transactions.length === 0 ? (
+              <Empty title="No credit activity yet" />
+            ) : (
+              <div className="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Date</th>
+                      <th>What</th>
+                      <th>Points</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {d.transactions.map((t) => (
+                      <tr key={t.txn_id}>
+                        <td>{fmtDateTime(t.created_at)}</td>
+                        <td>{t.reason}</td>
+                        <td style={{ fontWeight: 700, color: t.points > 0 ? 'var(--ok)' : 'var(--heme)' }}>
+                          {t.points > 0 ? '+' : ''}
+                          {t.points}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
             )}
           </>
         )}

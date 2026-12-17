@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react'
 
 /* ------------------------------------------------------------------
    REVEAL COMPONENT (JSX + CSS in one file)
@@ -24,30 +24,30 @@ const css = `
     opacity: 1;
     transform: none;
   }
-`;
+`
 
 function Reveal({ children, direction = 'up', delay = 0, className = '' }) {
-  const ref = useRef(null);
-  const [visible, setVisible] = useState(false);
+  const ref = useRef(null)
+  const [visible, setVisible] = useState(false)
 
   // Watches the element and flips "visible" once 15% of it is on screen
   useEffect(() => {
-    const el = ref.current;
-    if (!el) return;
+    const el = ref.current
+    if (!el) return
 
     const observer = new IntersectionObserver(
       ([entry]) => {
         if (entry.isIntersecting) {
-          setVisible(true);
-          observer.disconnect(); // animate only once
+          setVisible(true)
+          observer.disconnect() // animate only once
         }
       },
-      { threshold: 0.15 }
-    );
+      { threshold: 0.15 },
+    )
 
-    observer.observe(el);
-    return () => observer.disconnect();
-  }, []);
+    observer.observe(el)
+    return () => observer.disconnect()
+  }, [])
 
   return (
     <>
@@ -62,7 +62,7 @@ function Reveal({ children, direction = 'up', delay = 0, className = '' }) {
         {children}
       </div>
     </>
-  );
+  )
 }
 
-export default Reveal;
+export default Reveal

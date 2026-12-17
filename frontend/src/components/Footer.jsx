@@ -1,7 +1,7 @@
-import { Link } from 'react-router-dom';
-import { SiGmail } from 'react-icons/si';
-import { FaFacebook } from 'react-icons/fa';
-import logo from '../assets/logo/logo-white.svg';
+import { Link } from 'react-router-dom'
+import { SiGmail } from 'react-icons/si'
+import { FaFacebook } from 'react-icons/fa'
+import logo from '../assets/logo/logo-white.svg'
 
 /* ------------------------------------------------------------------
    FOOTER COMPONENT (JSX + CSS in one file)
@@ -93,7 +93,7 @@ const css = `
       justify-content: start;
     }
   }
-`;
+`
 
 function Footer() {
   return (
@@ -121,9 +121,7 @@ function Footer() {
         </nav>
 
         <div id="contact">
-          <p className="footer-connect-title">
-            Connect with us through our official social platforms
-          </p>
+          <p className="footer-connect-title">Connect with us through our official social platforms</p>
           <div className="footer-contact">
             <a href="mailto:fluidly@gmail.com">
               <SiGmail size={22} /> fluidly@gmail.com
@@ -137,11 +135,9 @@ function Footer() {
       </div>
 
       {/* Year updates automatically */}
-      <p className="footer-copy">
-        © {new Date().getFullYear()} Fluidly. All rights reserved.
-      </p>
+      <p className="footer-copy">© {new Date().getFullYear()} Fluidly. All rights reserved.</p>
     </footer>
-  );
+  )
 }
 
-export default Footer;
+export default Footer
