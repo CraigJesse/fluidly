@@ -1,4 +1,5 @@
 import { useDeferredValue, useState } from 'react'
+import { Link } from 'react-router-dom'
 import { api } from '../api.js'
 import { PAYMENT_LABEL, fmtDate, fmtDateTime, fmtTime, today } from '../format.js'
 import { useAction, useAuth, useFetch, useForm, useMeta } from '../hooks.js'
@@ -97,6 +98,9 @@ export function AdminDashboard() {
                 <div className="panel">
                   <div className="stat">{s.upcoming_drives}</div>upcoming drives
                 </div>
+                <Link className="panel" to="/admin/reward-claims">
+                  <div className="stat">{s.reward_claims_waiting}</div>reward claims waiting for pickup
+                </Link>
               </div>
               <div className="panel stack">
                 <h2>Stock by blood type</h2>
@@ -121,6 +125,30 @@ export function AdminDashboard() {
       </DataState>
     </div>
   )
+}
+
+export function AdminRewardClaims() {
+  const [q, setQ] = useState('')
+  const state = useFetch(`/admin/reward-claims?status=open&q=${encodeURIComponent(q.trim())}`)
+  const act = useAction()
+  async function resolve(id, action) {
+    if (action === 'cancel' && !window.confirm('Cancel this claim and refund the donor credits?')) return
+    if (await act.run(async () => { await api.post(`/admin/reward-claims/${id}/${action}`); return true })) state.reload()
+  }
+  return <div className="stack">
+    <H1>Reward claims</H1>
+    <p className="muted">Check the claim code and donor name before handing over the reward. Cancelling a claim refunds the credits.</p>
+    <Input label="Search claim code or donor" type="search" value={q} onChange={(e) => setQ(e.target.value)} />
+    <Notice kind="err">{act.error}</Notice>
+    <DataState state={state}>{({ claims }) => claims.length === 0 ? <Empty title="No open reward claims" /> : <div className="table-wrap"><table>
+      <thead><tr><th>Code</th><th>Donor</th><th>Reward</th><th>Credits</th><th>Expires</th><th>Actions</th></tr></thead>
+      <tbody>{claims.map((claim) => <tr key={claim.claim_id}>
+        <td><strong>{claim.claim_code}</strong></td><td>{claim.donor_name}<div className="small muted">{claim.donor_email}</div></td>
+        <td>{claim.reward_name}</td><td>{claim.points_spent}</td><td>{fmtDateTime(claim.expires_at)}</td>
+        <td><div className="row"><button className="btn small" type="button" disabled={act.busy} onClick={() => resolve(claim.claim_id, 'fulfill')}>Handed over</button><button className="btn small quiet" type="button" disabled={act.busy} onClick={() => resolve(claim.claim_id, 'cancel')}>Cancel and refund</button></div></td>
+      </tr>)}</tbody>
+    </table></div>}</DataState>
+  </div>
 }
 
 // ---------------- inventory ----------------

@@ -1,8 +1,10 @@
 import { Link } from 'react-router-dom'
+import { useState } from 'react'
+import { api } from '../api.js'
 import { CompatPanel, DriveCard } from '../components.jsx'
 import { fmtDate, fmtDateTime, fmtTime } from '../format.js'
-import { useFetch, useMeta } from '../hooks.js'
-import { BloodTag, DataState, Empty, StatusPill } from '../ui.jsx'
+import { useAction, useFetch, useMeta } from '../hooks.js'
+import { BloodTag, DataState, Empty, Notice, StatusPill } from '../ui.jsx'
 
 function Eligibility({ e }) {
   return (
@@ -52,8 +54,8 @@ function CreditCard({ c }) {
           : 'You have reached the top tier.'}
         {c.tier.bonus_pct > 0 && ` Your tier adds ${c.tier.bonus_pct}% to each donation.`}
       </p>
-      <Link to="/donor/credits" className="small">
-        See how credits work
+      <Link to="/donor/rewards" className="small">
+        Browse donor rewards
       </Link>
     </div>
   )
@@ -252,7 +254,7 @@ export function DonorCredits() {
   const meta = useMeta()
   return (
     <div className="stack">
-      <h1 style={{ fontSize: '2.2rem' }}>Credits and tiers</h1>
+      <div className="row between"><h1 style={{ fontSize: '2.2rem' }}>Credits and tiers</h1><Link className="btn" to="/donor/rewards">Browse rewards</Link></div>
       <DataState state={state}>
         {(d) => (
           <>
@@ -312,4 +314,49 @@ export function DonorCredits() {
       </DataState>
     </div>
   )
+}
+
+export function DonorRewards() {
+  const state = useFetch('/donor/credits')
+  const banks = useFetch('/bloodbanks')
+  const [locationId, setLocationId] = useState('')
+  const [message, setMessage] = useState('')
+  const act = useAction()
+  async function claim(reward) {
+    setMessage('')
+    const result = await act.run(async () => {
+      const response = await api.post('/donor/reward-claims', { reward_id: reward.reward_id, location_id: Number(locationId) })
+      return response.data
+    })
+    if (result) {
+      setMessage(`Your claim code is ${result.claim_code}. Show it to staff at your selected blood bank within 30 days.`)
+      state.reload()
+    }
+  }
+  return <div className="stack">
+    <div><h1 style={{ fontSize: '2.2rem' }}>Donor rewards</h1><p className="muted">Use credits for small thank-you gifts from participating blood banks. Donation is always voluntary; rewards have no cash value.</p></div>
+    <DataState state={state}>
+      {(d) => <>
+        <div className="panel row between"><div><b>{d.credits.balance} credits</b><div className="small muted">{d.credits.tier.name} tier · {d.credits.lifetime} lifetime credits</div></div><Link className="btn quiet" to="/donor/credits">Credit history</Link></div>
+        <DataState state={banks}>
+          {({ banks: locations }) => <>
+            <label className="field">Pick up at<select value={locationId} onChange={(e) => setLocationId(e.target.value)}><option value="">Choose a blood bank</option>{locations.map((bank) => <option key={bank.location_id} value={bank.location_id}>{bank.location_name} · {bank.city}</option>)}</select></label>
+            <Notice kind="err">{act.error}</Notice><Notice>{message}</Notice>
+            <div className="grid three">{d.rewards.map((reward) => {
+              const tierIndex = d.tiers.findIndex((tier) => tier.tier_name === d.credits.tier.name)
+              const requiredIndex = d.tiers.findIndex((tier) => tier.tier_name === reward.min_tier)
+              const locked = tierIndex < requiredIndex
+              const insufficient = d.credits.balance < reward.points_cost
+              return <article className="panel stack" key={reward.reward_id}>
+                <div className="row between"><h2 style={{ fontSize: '1.2rem' }}>{reward.name}</h2><span className="pill">{reward.min_tier}+</span></div>
+                <p className="small muted">{reward.description}</p><b>{reward.points_cost} credits</b>
+                <button className="btn" type="button" disabled={!locationId || locked || insufficient || act.busy} onClick={() => claim(reward)}>{locked ? `Reach ${reward.min_tier} tier` : insufficient ? 'Not enough credits' : 'Claim reward'}</button>
+              </article>
+            })}</div>
+        </>}
+        </DataState>
+        <section className="stack"><h2>Your claim codes</h2>{d.claims.length === 0 ? <Empty title="No reward claims yet" /> : <div className="table-wrap"><table><thead><tr><th>Code</th><th>Reward</th><th>Pickup bank</th><th>Status</th><th>Expires</th></tr></thead><tbody>{d.claims.map((claim) => <tr key={claim.claim_id}><td><strong>{claim.claim_code}</strong></td><td>{claim.reward_name}<div className="small muted">{claim.points_spent} credits</div></td><td>{claim.location_name}</td><td><StatusPill status={claim.status} /></td><td>{claim.status === 'open' ? fmtDateTime(claim.expires_at) : '—'}</td></tr>)}</tbody></table></div>}</section>
+      </>}
+    </DataState>
+  </div>
 }

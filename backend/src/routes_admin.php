@@ -62,9 +62,48 @@ route('GET', '/api/admin/summary', function () {
         'donations_this_month' => ['donations' => (int)$month['donations'], 'units' => (int)$month['units'], 'donors' => (int)$month['donors']],
         'failed_tests_this_month' => (int)val("SELECT COUNT(*) FROM donation WHERE location_id = ? AND test_result = 'failed' AND donation_date >= DATE_FORMAT(CURDATE(), '%Y-%m-01')", [$loc]),
         'upcoming_drives' => (int)val('SELECT COUNT(*) FROM donation_drive WHERE location_id = ? AND drive_date >= CURDATE()', [$loc]),
+        'reward_claims_waiting' => (int)val("SELECT COUNT(*) FROM reward_claim WHERE location_id = ? AND status = 'open' AND expires_at > NOW()", [$loc]),
         'low_stock' => array_values(array_map(fn($t) => $t['label'], array_filter($types, fn($t) => $t['low']))),
         'thresholds' => ['low_stock_units' => LOW_STOCK_UNITS, 'expiring_days' => EXPIRING_SOON_DAYS],
     ];
+});
+
+// ---------- reward claims ----------
+route('GET', '/api/admin/reward-claims', function () {
+    $loc = admin_loc();
+    transaction(function () { sweep_expired_reward_claims(); return true; });
+    $status = $_GET['status'] ?? 'open';
+    $where = ['c.location_id = ?']; $params = [$loc];
+    if ($status === 'open') $where[] = "c.status = 'open' AND c.expires_at > NOW()";
+    elseif ($status !== 'all') {
+        if (!in_array($status, ['fulfilled', 'cancelled', 'expired'], true)) fail('Unknown status filter.', 422);
+        $where[] = 'c.status = ?'; $params[] = $status;
+    }
+    $q = trim((string)($_GET['q'] ?? ''));
+    if ($q !== '') { $where[] = '(c.claim_code LIKE ? OR d.name LIKE ? OR d.email LIKE ?)'; $like = "%$q%"; array_push($params, $like, $like, $like); }
+    return ['claims' => rows('SELECT c.claim_id, c.claim_code, c.status, c.points_spent, c.created_at, c.expires_at,
+            r.name AS reward_name, d.name AS donor_name, d.email AS donor_email
+            FROM reward_claim c JOIN credit_reward r ON r.reward_id = c.reward_id JOIN donor d ON d.donor_id = c.donor_id
+            WHERE ' . implode(' AND ', $where) . ' ORDER BY c.claim_id DESC LIMIT 300', $params)];
+});
+
+route('POST', '/api/admin/reward-claims/(?<id>\\d+)/(?<action>fulfill|cancel)', function ($m) {
+    $locationId = admin_loc();
+    $adminId = (int)current_user()['user_id'];
+    return transaction(function () use ($m, $locationId, $adminId) {
+        sweep_expired_reward_claims();
+        $claim = row('SELECT * FROM reward_claim WHERE claim_id = ? AND location_id = ? FOR UPDATE', [(int)$m['id'], $locationId]);
+        if (!$claim) fail('Reward claim not found at this blood bank.', 404);
+        if ($claim['status'] !== 'open' || $claim['expires_at'] <= date('Y-m-d H:i:s')) fail('This claim is no longer open.', 409);
+        if ($m['action'] === 'cancel') {
+            run("UPDATE reward_claim SET status = 'cancelled', resolved_at = NOW(), resolved_by = ? WHERE claim_id = ?", [$adminId, $claim['claim_id']]);
+            run('UPDATE credit_account SET credit_points = credit_points + ? WHERE donor_id = ?', [(int)$claim['points_spent'], (int)$claim['donor_id']]);
+            run('INSERT INTO credit_transaction (donor_id, points, reason) VALUES (?,?,?)', [(int)$claim['donor_id'], (int)$claim['points_spent'], 'Refund for cancelled reward claim ' . $claim['claim_code']]);
+        } else {
+            run("UPDATE reward_claim SET status = 'fulfilled', resolved_at = NOW(), resolved_by = ? WHERE claim_id = ?", [$adminId, $claim['claim_id']]);
+        }
+        return ['ok' => true];
+    });
 });
 
 // ---------- inventory ----------

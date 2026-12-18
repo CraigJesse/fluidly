@@ -137,10 +137,12 @@ FROM mock_stock m
 JOIN mock_bag_sequence s ON s.n < m.available_units + m.reserved_units + m.expired_units
 ORDER BY m.type_index, s.n;
 
--- CREDITS: preserve the fixture's small spendable balance for each donor.
+-- CREDITS: demo balances are large enough to make the rewards catalogue usable.
 INSERT INTO credit_account (donor_id, credit_points, lifetime_points)
-SELECT s.n + 1, 2 + MOD(s.n, 5) * 2, 2 + MOD(s.n, 5) * 2
+SELECT s.n + 1, 200 + MOD(s.n, 9) * 100, 200 + MOD(s.n, 9) * 100
 FROM mock_sequence s ORDER BY s.n;
+INSERT INTO credit_transaction (donor_id, points, reason)
+SELECT donor_id, credit_points, 'Demo account opening credits' FROM credit_account ORDER BY donor_id;
 
 -- REQUESTS: 26 entries from REQUESTS, assigned to the matching mock patient name.
 -- Processing is represented as pending with an explanatory note because the

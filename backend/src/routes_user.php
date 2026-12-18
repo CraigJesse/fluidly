@@ -46,8 +46,47 @@ route('GET', '/api/donor/activity', function () {
 
 route('GET', '/api/donor/credits', function () {
     $u = require_role('donor');
+    transaction(function () { sweep_expired_reward_claims(); return true; });
     return ['credits' => credit_snapshot($u['donor_id']), 'tiers' => tiers(),
+        'rewards' => rows('SELECT reward_id, name, description, points_cost, min_tier FROM credit_reward WHERE active = 1 ORDER BY points_cost'),
+        'claims' => rows('SELECT c.claim_id, c.claim_code, c.status, c.points_spent, c.expires_at, c.created_at,
+                          r.name AS reward_name, l.location_name
+                          FROM reward_claim c JOIN credit_reward r ON r.reward_id = c.reward_id
+                          JOIN donation_location l ON l.location_id = c.location_id
+                          WHERE c.donor_id = ? ORDER BY c.claim_id DESC LIMIT 50', [$u['donor_id']]),
         'transactions' => rows('SELECT txn_id, points, reason, created_at FROM credit_transaction WHERE donor_id = ? ORDER BY txn_id DESC LIMIT 100', [$u['donor_id']])];
+});
+
+route('POST', '/api/donor/reward-claims', function () {
+    $u = require_role('donor');
+    $payload = body();
+    $rewardId = v_int($payload, 'reward_id', 1, 1000000, 'reward');
+    $locationId = v_int($payload, 'location_id', 1, 1000000, 'blood bank');
+    return transaction(function () use ($u, $rewardId, $locationId) {
+        sweep_expired_reward_claims();
+        $donorId = (int)$u['donor_id'];
+        $account = row('SELECT credit_points, lifetime_points FROM credit_account WHERE donor_id = ? FOR UPDATE', [$donorId]);
+        if (!$account) fail('Your credit account is not ready yet.', 409);
+        $reward = row('SELECT * FROM credit_reward WHERE reward_id = ? AND active = 1', [$rewardId]);
+        if (!$reward) fail('This reward is no longer available.', 404);
+        if (!val('SELECT 1 FROM donation_location WHERE location_id = ?', [$locationId])) fail('Choose a valid blood bank.', 422);
+        $tier = tier_info((int)$account['lifetime_points']);
+        $tiers = array_column(tiers(), 'tier_name');
+        if (array_search($tier['name'], $tiers, true) < array_search($reward['min_tier'], $tiers, true)) fail('Reach the ' . $reward['min_tier'] . ' tier to claim this reward.', 422);
+        if ((int)$account['credit_points'] < (int)$reward['points_cost']) fail('You do not have enough credits for this reward.', 422);
+        if ((int)val("SELECT COUNT(*) FROM reward_claim WHERE donor_id = ? AND status = 'open'", [$donorId]) >= 5) fail('You can have up to five unclaimed rewards at a time.', 409);
+        $alphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+        do {
+            $suffix = '';
+            for ($i = 0; $i < 6; $i++) $suffix .= $alphabet[random_int(0, strlen($alphabet) - 1)];
+            $code = 'FLD-' . $suffix;
+        } while (val('SELECT 1 FROM reward_claim WHERE claim_code = ?', [$code]));
+        run('UPDATE credit_account SET credit_points = credit_points - ? WHERE donor_id = ?', [(int)$reward['points_cost'], $donorId]);
+        run('INSERT INTO credit_transaction (donor_id, points, reason) VALUES (?,?,?)', [$donorId, -(int)$reward['points_cost'], 'Claimed reward: ' . $reward['name'] . ' (' . $code . ')']);
+        run("INSERT INTO reward_claim (donor_id, reward_id, location_id, points_spent, claim_code, expires_at)
+             VALUES (?,?,?,?,?,DATE_ADD(NOW(), INTERVAL 30 DAY))", [$donorId, $rewardId, $locationId, (int)$reward['points_cost'], $code]);
+        return ['ok' => true, 'claim_code' => $code];
+    });
 });
 
 route('POST', '/api/drives/(?<id>\d+)/signup', function ($m) {

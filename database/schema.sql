@@ -11,7 +11,7 @@ USE fluidly;
 SET FOREIGN_KEY_CHECKS = 0;
 DROP VIEW  IF EXISTS v_available_stock;
 DROP TABLE IF EXISTS request_message, request_status_log, blood_release, request_form, user_session,
-                     credit_transaction, credit_account, drive_signup, donation_drive, news,
+                     reward_claim, credit_reward, credit_transaction, credit_account, drive_signup, donation_drive, news,
                      blood_unit, donation, patient, donor, users, donation_location,
                      blood_compatibility, credit_tier, blood_type;
 SET FOREIGN_KEY_CHECKS = 1;
@@ -172,6 +172,38 @@ CREATE TABLE credit_transaction (
   KEY ix_txn_donor (donor_id, created_at),
   FOREIGN KEY (donor_id)    REFERENCES donor (donor_id),
   FOREIGN KEY (donation_id) REFERENCES donation (donation_id)
+) ENGINE=InnoDB;
+
+CREATE TABLE credit_reward (
+  reward_id INT UNSIGNED NOT NULL AUTO_INCREMENT,
+  name VARCHAR(100) NOT NULL,
+  description VARCHAR(300) NOT NULL,
+  points_cost INT UNSIGNED NOT NULL,
+  min_tier VARCHAR(20) NOT NULL DEFAULT 'Bronze',
+  active TINYINT(1) NOT NULL DEFAULT 1,
+  PRIMARY KEY (reward_id)
+) ENGINE=InnoDB;
+
+CREATE TABLE reward_claim (
+  claim_id INT UNSIGNED NOT NULL AUTO_INCREMENT,
+  donor_id INT UNSIGNED NOT NULL,
+  reward_id INT UNSIGNED NOT NULL,
+  location_id INT UNSIGNED NOT NULL,
+  points_spent INT UNSIGNED NOT NULL,
+  claim_code CHAR(10) NOT NULL,
+  status ENUM('open', 'fulfilled', 'cancelled', 'expired') NOT NULL DEFAULT 'open',
+  expires_at DATETIME NOT NULL,
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  resolved_at DATETIME NULL,
+  resolved_by INT UNSIGNED NULL,
+  PRIMARY KEY (claim_id),
+  UNIQUE KEY uq_reward_claim_code (claim_code),
+  KEY ix_reward_claim_open (status, expires_at),
+  KEY ix_reward_claim_donor (donor_id, created_at),
+  FOREIGN KEY (donor_id) REFERENCES donor (donor_id),
+  FOREIGN KEY (reward_id) REFERENCES credit_reward (reward_id),
+  FOREIGN KEY (location_id) REFERENCES donation_location (location_id),
+  FOREIGN KEY (resolved_by) REFERENCES users (user_id)
 ) ENGINE=InnoDB;
 
 -- ---------- blood requests -------------------------------------------

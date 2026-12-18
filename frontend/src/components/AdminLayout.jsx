@@ -1,5 +1,5 @@
 import { useEffect } from 'react'
-import { Outlet, useLocation } from 'react-router-dom'
+import { Link, NavLink, Outlet } from 'react-router-dom'
 import { useAuth } from '../hooks'
 import logo from '../assets/logo/logo-white.svg'
 
@@ -8,6 +8,7 @@ const links = [
   { to: '/admin/inventory', label: 'Blood inventory' },
   { to: '/admin/requests', label: 'Patient requests' },
   { to: '/admin/donations', label: 'Donation records' },
+  { to: '/admin/reward-claims', label: 'Reward claims' },
   { to: '/admin/accounts', label: 'Accounts' },
   { to: '/admin/database', label: 'Database' },
   { to: '/admin/drives', label: 'Donation drives' },
@@ -16,9 +17,9 @@ const links = [
 
 export default function AdminLayout() {
   const { user, logout } = useAuth()
-  const location = useLocation()
-
-  useEffect(() => window.scrollTo(0, 0), [location.pathname])
+  useEffect(() => {
+    window.scrollTo(0, 0)
+  }, [])
 
   async function signOut() {
     if (!window.confirm('Are you sure you want to log out?')) return
@@ -33,19 +34,20 @@ export default function AdminLayout() {
   return (
     <div className="admin-shell">
       <aside className="sidebar">
-        <a href="/" className="sidebar-brand" aria-label="Fluidly home">
+        <Link to="/" className="sidebar-brand" aria-label="Fluidly home">
           <img src={logo} alt="Fluidly" />
           <span>Admin portal</span>
-        </a>
+        </Link>
         <nav className="sidebar-nav" aria-label="Admin navigation">
           {links.map((item) => (
-            <a
+            <NavLink
               key={item.to}
-              href={item.to}
-              className={`sidebar-link${(item.end ? location.pathname === item.to : location.pathname.startsWith(item.to)) ? ' active' : ''}`}
+              to={item.to}
+              end={item.end}
+              className={({ isActive }) => `sidebar-link${isActive ? ' active' : ''}`}
             >
               {item.label}
-            </a>
+            </NavLink>
           ))}
         </nav>
         <button type="button" className="sidebar-logout" onClick={signOut}>Sign out</button>

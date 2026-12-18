@@ -7,9 +7,9 @@ import { useAuth } from './hooks'
 import { roleHome } from './format'
 import Home from './pages/Home'
 import { Login, Signup } from './pages/Auth'
-import { DonorActivity, DonorCredits, DonorDashboard } from './pages/Donor'
+import { DonorActivity, DonorCredits, DonorDashboard, DonorRewards } from './pages/Donor'
 import { FindBlood, MyRequests, NewRequest, PatientHome, RequestDetail } from './pages/Requester'
-import { AdminAccounts, AdminContent, AdminDashboard, AdminDatabase, AdminDonations, AdminDrives, AdminInventory, AdminRequests } from './pages/Admin'
+import { AdminAccounts, AdminContent, AdminDashboard, AdminDatabase, AdminDonations, AdminDrives, AdminInventory, AdminRequests, AdminRewardClaims } from './pages/Admin'
 import Article from './pages/News'
 import { NewsList } from './components'
 import AdminLayout from './components/AdminLayout'
@@ -49,7 +49,7 @@ function RouteContent() {
     if (location.hash) {
       const id = decodeURIComponent(location.hash.slice(1))
       requestAnimationFrame(() => {
-        document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+        document.getElementById(id)?.scrollIntoView({ behavior: 'auto', block: 'start' })
       })
       return
     }
@@ -110,6 +110,7 @@ function RouteContent() {
                   </div>
                 }
               />
+              <Route path="/donor/rewards" element={<div className="container member-page donor-page"><DonorRewards /></div>} />
             </Route>
             <Route path="/donate" element={<DonatePage />} />
             <Route path="/request" element={<RequestLanding />} />
@@ -167,6 +168,7 @@ function RouteContent() {
                 <Route path="/admin/accounts" element={<div className="container admin-page"><AdminAccounts /></div>} />
                 <Route path="/admin/drives" element={<div className="container admin-page"><AdminDrives /></div>} />
                 <Route path="/admin/content" element={<div className="container admin-page"><AdminContent /></div>} />
+                <Route path="/admin/reward-claims" element={<div className="container admin-page"><AdminRewardClaims /></div>} />
               </Route>
             </Route>
             <Route path="*" element={<Navigate to="/" replace />} />

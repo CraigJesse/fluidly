@@ -2,6 +2,7 @@
 #   mysql -u root < database/schema.sql && mysql -u root < database/reference.sql
 #   mysql -u root < database/mock_data.sql
 #   mysql -u root < database/test/second_admin.sql
+#   mysql -u root < database/test/second_admin.sql
 #   python tests/api_smoke_test.py      (pip install requests)
 import os
 import random
@@ -206,6 +207,28 @@ check(
 )
 
 # --- credits: juan (donor) pays with credits, then admin cancels -> refund
+reward_before = s.get(B + "/donor/credits").json()
+check("reward catalogue available", len(reward_before["rewards"]) == 7)
+reward = reward_before["rewards"][0]
+claim = s.post(B + "/donor/reward-claims", json={"reward_id": reward["reward_id"], "location_id": 1})
+check("donor claims reward", claim.status_code == 200 and claim.json()["claim_code"].startswith("FLD-"), claim.text)
+claim_code = claim.json().get("claim_code", "")
+reward_after = s.get(B + "/donor/credits").json()
+check("reward claim deducts credits", reward_after["credits"]["balance"] == reward_before["credits"]["balance"] - reward["points_cost"])
+check("claim appears in donor history", any(c["claim_code"] == claim_code and c["status"] == "open" for c in reward_after["claims"]))
+admin_claims = a.get(B + "/admin/reward-claims").json()["claims"]
+owned_claim = next((c for c in admin_claims if c["claim_code"] == claim_code), None)
+check("admin sees bank reward claim", owned_claim is not None)
+claim_id = owned_claim["claim_id"] if owned_claim else 0
+check("other bank cannot see claim", claim_id > 0 and a2.post(f"{B}/admin/reward-claims/{claim_id}/fulfill").status_code == 404)
+check("admin marks reward handed over", claim_id > 0 and a.post(f"{B}/admin/reward-claims/{claim_id}/fulfill").status_code == 200)
+check("fulfilled claim cannot be used twice", claim_id > 0 and a.post(f"{B}/admin/reward-claims/{claim_id}/fulfill").status_code == 409)
+refund_claim = s.post(B + "/donor/reward-claims", json={"reward_id": reward["reward_id"], "location_id": 1})
+refund_code = refund_claim.json().get("claim_code", "")
+refund_row = next((c for c in a.get(B + "/admin/reward-claims").json()["claims"] if c["claim_code"] == refund_code), None)
+refund_id = refund_row["claim_id"] if refund_row else 0
+check("admin cancels reward claim", refund_claim.status_code == 200 and refund_id > 0 and a.post(f"{B}/admin/reward-claims/{refund_id}/cancel").status_code == 200)
+check("cancelled claim refunds credits", s.get(B + "/donor/credits").json()["credits"]["balance"] == reward_before["credits"]["balance"] - reward["points_cost"])
 cr0 = s.get(B + "/donor/credits").json()["credits"]["balance"]
 r = s.post(
     B + "/requests",

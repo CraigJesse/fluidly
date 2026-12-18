@@ -118,6 +118,22 @@ function refund_credits(int $donorId, int $points, string $reason, int $requestI
     run('INSERT INTO credit_transaction (donor_id, points, reason, request_id) VALUES (?,?,?,?)', [$donorId, $points, $reason, $requestId]);
 }
 
+/** Expire open reward claims once and return the spent points. Call inside a transaction. */
+function sweep_expired_reward_claims(): void
+{
+    $claims = rows("SELECT claim_id, donor_id, points_spent, claim_code FROM reward_claim
+                    WHERE status = 'open' AND expires_at <= NOW() FOR UPDATE");
+    foreach ($claims as $claim) {
+        $updated = run("UPDATE reward_claim SET status = 'expired', resolved_at = NOW()
+                        WHERE claim_id = ? AND status = 'open'", [$claim['claim_id']]);
+        if ($updated->rowCount() !== 1) continue;
+        run('UPDATE credit_account SET credit_points = credit_points + ? WHERE donor_id = ?',
+            [(int)$claim['points_spent'], (int)$claim['donor_id']]);
+        run('INSERT INTO credit_transaction (donor_id, points, reason) VALUES (?,?,?)',
+            [(int)$claim['donor_id'], (int)$claim['points_spent'], 'Refund for expired reward claim ' . $claim['claim_code']]);
+    }
+}
+
 /** Whose credits pay for a request: the donor who filed it, or the patient's own donor profile. */
 function credit_owner(array $request): ?int
 {
