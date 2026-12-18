@@ -41,6 +41,8 @@ Fluidly is a blood donation tracking and blood bank management system. It includ
 
 For a non-default database connection, copy `backend/config.local.example.php` to `backend/config.local.php` and set the connection details there. The local config file is ignored by Git.
 
+If your database was set up before donor rewards were added, apply `database/reward_claims_upgrade.sql`. It adds the reward tables and catalogue without dropping or changing existing records. Do not rerun `schema.sql` to upgrade an existing database. With the default XAMPP port, run `cmd /c "C:\xampp\mysql\bin\mysql.exe --host=127.0.0.1 --port=3306 -u root < database\reward_claims_upgrade.sql"` from the project root.
+
 ## Demo accounts
 
 All demo accounts use `password123`.
@@ -72,7 +74,6 @@ python tests/api_smoke_test.py
 ```
 
 Before running that check, also seed its second test administrator with `cmd /c "C:\xampp\mysql\bin\mysql.exe -u root < database\test\second_admin.sql"`.
-If needed, install its Python dependency with `py -3 -m pip install requests`.
 
 ## Rewards
 

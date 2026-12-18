@@ -286,7 +286,7 @@ function dispatch(): void
         json_out(['error' => $e->getMessage()] + $e->extra, $e->status);
     } catch (PDOException $e) {
         error_log('[fluidly] ' . $e->getMessage());
-        $hint = cfg('APP_DEBUG', '') === '1' ? $e->getMessage() : 'The database could not complete that. Check that MySQL is running and schema.sql was imported.';
+        $hint = cfg('APP_DEBUG', '') === '1' ? $e->getMessage() : 'The database could not complete that. Check the MySQL connection and required tables. For an existing database, apply database/reward_claims_upgrade.sql; do not rerun the destructive schema.sql.';
         json_out(['error' => $hint], 500);
     } catch (Throwable $e) {
         error_log('[fluidly] ' . $e);
