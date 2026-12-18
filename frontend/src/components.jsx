@@ -221,39 +221,6 @@ export function DriveCard({ drive: d, onChange }) {
   )
 }
 
-export function DriveList({ when = 'upcoming', limit }) {
-  const [q, setQ] = useState('')
-  const dq = useDeferredValue(q)
-  const state = useFetch(`/drives?when=${when}${dq.trim() ? `&q=${encodeURIComponent(dq.trim())}` : ''}`)
-  return (
-    <div className="stack">
-      <label className="field">
-        Search donation activities
-        <input
-          type="search"
-          value={q}
-          onChange={(e) => setQ(e.target.value)}
-          placeholder="Title, venue or blood bank"
-        />
-      </label>
-      <DataState state={state} rows={2}>
-        {({ drives }) => {
-          const list = limit ? drives.slice(0, limit) : drives
-          return list.length === 0 ? (
-            <Empty title="No donation activities found">Blood banks post new drives here as they plan them.</Empty>
-          ) : (
-            <div className="grid two">
-              {list.map((d) => (
-                <DriveCard key={d.drive_id} drive={d} onChange={state.reload} />
-              ))}
-            </div>
-          )
-        }}
-      </DataState>
-    </div>
-  )
-}
-
 export function NewsList() {
   const [q, setQ] = useState('')
   const [cat, setCat] = useState('')

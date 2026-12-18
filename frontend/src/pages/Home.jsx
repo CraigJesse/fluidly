@@ -17,8 +17,8 @@ const css = `
     position: relative;
     display: grid;
     place-items: center;
-    min-height: clamp(320px, 34vw, 540px);
-    padding: clamp(32px, 5vw, 72px) var(--space-md);
+    min-height: clamp(320px, calc(100vh - 260px), 520px);
+    padding: clamp(24px, 3vw, 48px) var(--space-md);
     border-radius: clamp(20px, 2.4vw, 36px);
     overflow: hidden;
     text-align: center;
@@ -48,16 +48,16 @@ const css = `
 
   /* Sized so the headline fits on one line on desktop, as in Figma */
   .hero-title {
-    font-size: clamp(1.7rem, 3vw, 3.6rem);
+    font-size: clamp(1.7rem, 4.4vw, 5rem);
     text-wrap: balance;
   }
 
   .hero-text {
     font-family: var(--font-sub);
     font-style: italic;
-    font-size: clamp(0.85rem, 1.1vw, 1.05rem);
+    font-size: clamp(0.85rem, 1.4vw, 1.3rem);
     line-height: 1.45;
-    max-width: 760px;
+    max-width: 1080px;
   }
 
   .hero-actions {
@@ -71,18 +71,32 @@ const css = `
   /* ---------- 2. How we bridge the gap ---------- */
   .how-title {
     text-align: center; color: var(--color-navy);
-    font-size: clamp(1.8rem, 4.2vw, 3.2rem);
+    font-size: clamp(1.8rem, 4.4vw, 4rem);
+    line-height: 1.3;
+    margin-bottom: var(--space-lg);
   }
   .how-grid {
     display: grid; grid-template-columns: 1fr 1fr;
-    gap: var(--space-lg); margin-top: var(--space-lg);
+    gap: clamp(32px, 8vw, 105px);
+    align-items: start;
   }
-  .how-heading { text-align: center; font-size: clamp(1.7rem, 3vw, 2.4rem); margin-bottom: var(--space-md); }
+  .how-heading {
+    text-align: center; font-family: var(--font-sub); font-weight: 700;
+    font-size: clamp(1.6rem, 3vw, 2.8rem);
+    margin-bottom: var(--space-md);
+  }
   .how-heading.red { color: var(--color-primary); }
   .how-heading.navy { color: var(--color-navy); }
-  .steps { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-sm); }
+  .steps {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    grid-auto-rows: 1fr;
+    gap: clamp(14px, 1.8vw, 28px);
+  }
   .step {
-    padding: 18px; border-radius: 14px; color: var(--color-white);
+    padding: clamp(14px, 1.5vw, 22px);
+    min-height: 12.4vw;
+    border-radius: 14px; color: var(--color-white);
     transition: transform var(--transition), box-shadow var(--transition), background var(--transition);
   }
   .step-red { background: var(--color-primary); }
@@ -91,27 +105,27 @@ const css = `
   .step:hover { transform: translateY(-6px) scale(1.02); box-shadow: var(--shadow-md); }
   .step-red:hover { background: var(--color-primary-dark); }
   .step-navy:hover { background: var(--color-navy-dark); }
-  .step h4 { font-size: 1.05rem; margin-bottom: 8px; }
-  .step p { font-size: 0.8rem; line-height: 1.4; }
+  .step h4 { font-size: clamp(0.95rem, 1.2vw, 1.15rem); line-height: 1.2; margin-bottom: 8px; }
+  .step p { font-size: clamp(0.65rem, 0.8vw, 0.75rem); line-height: 1.45; }
 
   /* ---------- 3. Bloodbanks ---------- */
   .bb-title {
     text-align: center; color: var(--color-primary);
-    font-size: clamp(2rem, 5vw, 3.6rem); text-transform: uppercase;
+    font-size: clamp(2rem, 5.5vw, 5rem); text-transform: uppercase;
   }
   .bb-sub {
     text-align: center; font-family: var(--font-sub); font-style: italic;
-    font-size: clamp(1.1rem, 2.4vw, 1.7rem); margin-top: var(--space-xs);
+    font-size: clamp(1.1rem, 2.8vw, 2.6rem); margin-top: var(--space-xs);
   }
   .bb-form, .bb-nearest {
     display: flex; align-items: center; gap: 12px;
-    max-width: 760px; margin: var(--space-md) auto 0;
+    max-width: 740px; margin: var(--space-sm) auto 0;
   }
   .bb-pin { color: var(--color-primary); flex-shrink: 0; }
   .bb-bar {
-    flex: 1; display: flex; align-items: center;
+    flex: 1; display: flex; align-items: center; gap: 12px;
     background: var(--color-gray); border-radius: var(--radius-pill);
-    padding: 0 18px; font-style: italic; min-height: 44px;
+    padding: 0 20px; font-style: italic; min-height: 52px;
   }
   .bb-input { flex: 1; background: none; border: none; outline: none; font: inherit; padding: 12px 0; min-width: 0; }
   .bb-submit { background: none; color: var(--color-primary); display: grid; place-items: center; }
@@ -123,16 +137,18 @@ const css = `
   .bb-map iframe { display: block; width: 100%; height: 100%; border: 0; }
 
   /* ---------- 4. About ---------- */
+  #about { scroll-margin-top: 96px; }
   .about-title {
     text-align: center; color: var(--color-primary);
     font-size: clamp(2.2rem, 7vw, 6.5rem); line-height: 1.3;
     max-width: 10.2em; margin-inline: auto;
+    margin-bottom: var(--space-md);
   }
   .about-box {
     background: var(--color-primary); color: var(--color-white);
     text-align: center; border-radius: 28px;
     padding: clamp(24px, 4vw, 40px) clamp(20px, 5vw, 64px);
-    max-width: 1000px; margin: var(--space-lg) auto 0;
+    max-width: 1000px; margin-inline: auto;
     font-family: var(--font-sub); font-size: clamp(1rem, 1.8vw, 1.3rem);
   }
 
@@ -164,9 +180,11 @@ const css = `
 
   /* ---------- Mobile ---------- */
   @media (max-width: 900px) {
-    .how-grid { grid-template-columns: 1fr; }
+    .how-grid { grid-template-columns: 1fr; gap: var(--space-lg); }
+    .step { min-height: 0; }
+    .step p { font-size: 0.8rem; }
   }
-  @media (max-width: 600px) {
+  @media (max-width: 480px) {
     .hero { border-radius: 20px; }
     .steps { grid-template-columns: 1fr; }
     .about-box { border-radius: 20px; }

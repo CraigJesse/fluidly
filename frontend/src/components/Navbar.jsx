@@ -1,8 +1,8 @@
 import { useState } from 'react'
-import { NavLink, Link, useNavigate } from 'react-router-dom'
+import { NavLink, Link, useLocation } from 'react-router-dom'
 import { Menu, X } from 'lucide-react'
 import Button from './Button'
-import logo from '../assets/logo/logo-red.svg'
+import logo from '../assets/logo/logo-red.svg?no-inline'
 import { useAuth } from '../hooks'
 import { roleHome } from '../format'
 
@@ -27,6 +27,10 @@ const css = `
   .navbar-logo img {
     height: clamp(52px, 4.8vw, 72px);
     width: auto;
+  }
+
+  .navbar-logo {
+    flex: 0 0 auto;
   }
 
   .navbar-links {
@@ -124,22 +128,14 @@ const css = `
 // Nav items in one list, so adding or renaming a link is a one-line change
 function Navbar() {
   const { user, logout } = useAuth()
-  const navigate = useNavigate()
+  const location = useLocation()
   // Tracks whether the mobile menu is open
   const [open, setOpen] = useState(false)
   const links = [
     { label: 'Home', to: '/' },
     { label: user ? 'Dashboard' : 'Account', to: user ? roleHome(user) : '/account' },
     ...(user?.role === 'admin'
-      ? [
-          { label: 'Blood inventory', to: '/admin/inventory' },
-          { label: 'Requests', to: '/admin/requests' },
-          { label: 'Donations', to: '/admin/donations' },
-          { label: 'Accounts', to: '/admin/accounts' },
-          { label: 'Database', to: '/admin/database' },
-          { label: 'Drives', to: '/admin/drives' },
-          { label: 'Bank details and news', to: '/admin/content' },
-        ]
+      ? []
       : user?.role === 'patient'
         ? [
             { label: 'Find blood', to: '/find' },
@@ -149,15 +145,18 @@ function Navbar() {
             { label: 'Donate', to: user ? '/donor/activity' : '/donate' },
             { label: 'Request', to: user ? '/find' : '/request' },
           ]),
-    { label: 'About Us', to: '/#about' },
-    { label: 'Contact us', to: '/#contact' },
+    { label: 'About Us', to: '/about' },
+    { label: 'Contact us', to: '/contact' },
   ]
 
   async function signOut() {
     if (!window.confirm('Do you want to sign out?')) return
-    await logout()
-    setOpen(false)
-    navigate('/')
+    try {
+      await logout()
+      window.location.assign('/')
+    } catch {
+      window.alert('Could not log out. Check that the server is running and try again.')
+    }
   }
 
   return (
@@ -174,15 +173,26 @@ function Navbar() {
         <ul className={`navbar-links ${open ? 'open' : ''}`}>
           {links.map((link) => (
             <li key={link.to}>
-              <NavLink
-                to={link.to}
-                data-text={link.label} /* feeds the hidden bold copy in the CSS */
-                end={link.to === '/'}
-                className="nav-link"
-                onClick={() => setOpen(false)}
-              >
-                {link.label}
-              </NavLink>
+              {link.to.includes('#') ? (
+                <Link
+                  to={link.to}
+                  data-text={link.label}
+                  className={`nav-link${`${location.pathname}${location.hash}` === link.to ? ' active' : ''}`}
+                  onClick={() => setOpen(false)}
+                >
+                  {link.label}
+                </Link>
+              ) : (
+                <NavLink
+                  to={link.to}
+                  data-text={link.label} /* feeds the hidden bold copy in the CSS */
+                  end={link.to === '/'}
+                  className={({ isActive }) => `nav-link${isActive ? ' active' : ''}`}
+                  onClick={() => setOpen(false)}
+                >
+                  {link.label}
+                </NavLink>
+              )}
             </li>
           ))}
         </ul>

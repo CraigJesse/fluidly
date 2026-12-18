@@ -16,5 +16,5 @@ if (-not (Test-Path -LiteralPath $builtFrontend)) {
 }
 
 Set-Location -LiteralPath $projectRoot
-Write-Host 'Fluidly is starting at http://localhost:8000. Press Ctrl+C to stop it.'
-& $php -S localhost:8000 -t backend/public backend/public/router.php
+Write-Host 'Fluidly is starting at http://localhost:8080. Press Ctrl+C to stop it.'
+& $php -S localhost:8080 -t backend/public backend/public/router.php

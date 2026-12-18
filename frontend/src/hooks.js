@@ -24,10 +24,13 @@ export function useFetch(path) {
   }, [key, path])
 
   const reload = useCallback(() => setTick((t) => t + 1), [])
+  const current = res.key === key
   return {
-    data: res.data,
-    error: res.key === key ? res.error : null,
-    loading: key !== null && res.key !== key,
+    // Route changes can request a different response shape. Keep the new
+    // page in its loading state until its own response arrives.
+    data: current ? res.data : null,
+    error: current ? res.error : null,
+    loading: key !== null && !current,
     reload,
   }
 }

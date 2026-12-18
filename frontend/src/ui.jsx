@@ -42,9 +42,9 @@ export function Loading({ rows = 2 }) {
   )
 }
 
-export function Input({ label, hint, ...props }) {
+export function Input({ label, hint, wrapperClassName, ...props }) {
   return (
-    <label className="field">
+    <label className={`field${wrapperClassName ? ` ${wrapperClassName}` : ''}`}>
       {label}
       {hint && <span className="hint">{hint}</span>}
       <input {...props} />

@@ -27,7 +27,6 @@ export default function Providers({ children }) {
       },
       async logout() {
         await api.post('/auth/logout')
-        setUser(null)
       },
       async switchRole(role) {
         const r = await api.post('/auth/role', { role })
